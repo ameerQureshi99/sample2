@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Function Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .calculator-container {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .display {
+            background: #222;
+            color: #fff;
+            font-size: 2em;
+            padding: 20px;
+            text-align: right;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 70px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .number, .decimal {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .number:hover, .decimal:hover {
+            background: #e0e0e0;
+        }
+
+        .operator {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .operator:hover {
+            background: #5568d3;
+        }
+
+        .clear {
+            background: #ff6b6b;
+            color: #fff;
+        }
+
+        .clear:hover {
+            background: #ee5a52;
+        }
+
+        .equals {
+            background: #51cf66;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .equals:hover {
+            background: #40c057;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        .converter {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="number"], select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            flex: 1;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .convert-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .scientific-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sci-btn {
+            padding: 12px;
+            font-size: 0.9em;
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .sci-btn:hover {
+            background: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('basic')">Basic</button>
+            <button class="tab" onclick="switchTab('scientific')">Scientific</button>
+            <button class="tab" onclick="switchTab('currency')">Currency</button>
+            <button class="tab" onclick="switchTab('unit')">Units</button>
+        </div>
+
+        <!-- Basic Calculator -->
+        <div id="basic" class="tab-content active">
+            <div class="display" id="display">0</div>
+            <div class="buttons">
+                <button class="clear" onclick="clearDisplay()">C</button>
+                <button class="operator" onclick="appendOperator('/')">÷</button>
+                <button class="operator" onclick="appendOperator('*')">×</button>
+                <button class="operator" onclick="deleteLast()">⌫</button>
+                
+                <button class="number" onclick="appendNumber('7')">7</button>
+                <button class="number" onclick="appendNumber('8')">8</button>
+                <button class="number" onclick="appendNumber('9')">9</button>
+                <button class="operator" onclick="appendOperator('-')">−</button>
+                
+                <button class="number" onclick="appendNumber('4')">4</button>
+                <button class="number" onclick="appendNumber('5')">5</button>
+                <button class="number" onclick="appendNumber('6')">6</button>
+                <button class="operator" onclick="appendOperator('+')">+</button>
+                
+                <button class="number" onclick="appendNumber('1')">1</button>
+                <button class="number" onclick="appendNumber('2')">2</button>
+                <button class="number" onclick="appendNumber('3')">3</button>
+                <button class="equals" onclick="calculate()">=</button>
+                
+                <button class="number zero" onclick="appendNumber('0')">0</button>
+                <button class="decimal" onclick="appendNumber('.')">.</button>
+            </div>
+        </div>
+
+        <!-- Scientific Calculator -->
+        <div id="scientific" class="tab-content">
+            <div class="display" id="sciDisplay">0</div>
+            <div class="scientific-buttons">
+                <button class="sci-btn" onclick="sciFunction('sin')">sin</button>
+                <button class="sci-btn" onclick="sciFunction('cos')">cos</button>
+                <button class="sci-btn" onclick="sciFunction('tan')">tan</button>
+                <button class="sci-btn" onclick="sciFunction('sqrt')">√</button>
+                
+                <button class="sci-btn" onclick="sciFunction('log')">log</button>
+                <button class="sci-btn" onclick="sciFunction('ln')">ln</button>
+                <button class="sci-btn" onclick="sciFunction('pow2')">x²</button>
+                <button class="sci-btn" onclick="sciFunction('pow')">xʸ</button>
+                
+                <button class="sci-btn" onclick="appendToSci('(')">(</button>
+                <button class="sci-btn" onclick="appendToSci(')')">)</button>
+                <button class="sci-btn" onclick="sciFunction('pi')">π</button>
+                <button class="sci-btn" onclick="sciFunction('e')">e</button>
+            </div>
+            <div class="buttons">
+                <button class="clear" onclick="clearSci()">C</button>
+                <button class="operator" onclick="appendToSci('/')">÷</button>
+                <button class="operator" onclick="appendToSci('*')">×</button>
+                <button class="operator" onclick="deleteSci()">⌫</button>
+                
+                <button class="number" onclick="appendToSci('7')">7</button>
+                <button class="number" onclick="appendToSci('8')">8</button>
+                <button class="number" onclick="appendToSci('9')">9</button>
+                <button class="operator" onclick="appendToSci('-')">−</button>
+                
+                <button class="number" onclick="appendToSci('4')">4</button>
+                <button class="number" onclick="appendToSci('5')">5</button>
+                <button class="number" onclick="appendToSci('6')">6</button>
+                <button class="operator" onclick="appendToSci('+')">+</button>
+                
+                <button class="number" onclick="appendToSci('1')">1</button>
+                <button class="number" onclick="appendToSci('2')">2</button>
+                <button class="number" onclick="appendToSci('3')">3</button>
+                <button class="equals" onclick="calculateSci()">=</button>
+                
+                <button class="number zero" onclick="appendToSci('0')">0</button>
+                <button class="decimal" onclick="appendToSci('.')">.</button>
+            </div>
+        </div>
+
+        <!-- Currency Converter -->
+        <div id="currency" class="tab-content">
+            <div class="converter">
+                <div class="input-group">
+                    <label>From</label>
+                    <div class="input-row">
+                        <input type="number" id="currencyAmount" placeholder="Amount" value="1">
+                        <select id="fromCurrency">
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="GBP">GBP (£)</option>
+                            <option value="JPY">JPY (¥)</option>
+                            <option value="CAD">CAD ($)</option>
+                            <option value="AUD">AUD ($)</option>
+                            <option value="CHF">CHF (Fr)</option>
+                            <option value="CNY">CNY (¥)</option>
+                            <option value="INR">INR (₹)</option>
+                            <option value="PKR">PKR (₨)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>To</label>
+                    <select id="toCurrency">
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="JPY">JPY (¥)</option>
+                        <option value="CAD">CAD ($)</option>
+                        <option value="AUD">AUD ($)</option>
+                        <option value="CHF">CHF (Fr)</option>
+                        <option value="CNY">CNY (¥)</option>
+                        <option value="INR">INR (₹)</option>
+                        <option value="PKR" selected>PKR (₨)</option>
+                    </select>
+                </div>
+                <button class="convert-btn" onclick="convertCurrency()">Convert</button>
+                <div class="result" id="currencyResult">Enter amount to convert</div>
+            </div>
+        </div>
+
+        <!-- Unit Converter -->
+        <div id="unit" class="tab-content">
+            <div class="converter">
+                <div class="input-group">
+                    <label>Convert</label>
+                    <select id="unitType" onchange="updateUnitOptions()">
+                        <option value="length">Length</option>
+                        <option value="weight">Weight</option>
+                        <option value="temperature">Temperature</option>
+                        <option value="area">Area</option>
+                        <option value="volume">Volume</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>From</label>
+                    <div class="input-row">
+                        <input type="number" id="unitAmount" placeholder="Amount" value="1">
+                        <select id="fromUnit"></select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>To</label>
+                    <select id="toUnit"></select>
+                </div>
+                <button class="convert-btn" onclick="convertUnit()">Convert</button>
+                <div class="result" id="unitResult">Enter value to convert</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Basic Calculator
+        let display = document.getElementById('display');
+        let currentValue = '0';
+        let previousValue = '';
+        let operation = '';
+        let shouldResetDisplay = false;
+
+        function updateDisplay() {
+            display.textContent = currentValue;
+        }
+
+        function clearDisplay() {
+            currentValue = '0';
+            previousValue = '';
+            operation = '';
+            shouldResetDisplay = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentValue.length > 1) {
+                currentValue = currentValue.slice(0, -1);
+            } else {
+                currentValue = '0';
+            }
+            updateDisplay();
+        }
+
+        function appendNumber(num) {
+            if (shouldResetDisplay) {
+                currentValue = '0';
+                shouldResetDisplay = false;
+            }
+            if (num === '.' && currentValue.includes('.')) return;
+            if (currentValue === '0' && num !== '.') {
+                currentValue = num;
+            } else {
+                currentValue += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operation !== '' && !shouldResetDisplay) {
+                calculate();
+            }
+            previousValue = currentValue;
+            operation = op;
+            shouldResetDisplay = true;
+        }
+
+        function calculate() {
+            if (operation === '' || previousValue === '') return;
+            let result;
+            const prev = parseFloat(previousValue);
+            const current = parseFloat(currentValue);
+            switch(operation) {
+                case '+': result = prev + current; break;
+                case '-': result = prev - current; break;
+                case '*': result = prev * current; break;
+                case '/': 
+                    if (current === 0) {
+                        alert('Cannot divide by zero');
+                        clearDisplay();
+                        return;
+                    }
+                    result = prev / current;
+                    break;
+                default: return;
+            }
+            currentValue = result.toString();
+            operation = '';
+            previousValue = '';
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        // Scientific Calculator
+        let sciDisplay = document.getElementById('sciDisplay');
+        let sciValue = '0';
+
+        function clearSci() {
+            sciValue = '0';
+            sciDisplay.textContent = sciValue;
+        }
+
+        function deleteSci() {
+            if (sciValue.length > 1) {
+                sciValue = sciValue.slice(0, -1);
+            } else {
+                sciValue = '0';
+            }
+            sciDisplay.textContent = sciValue;
+        }
+
+        function appendToSci(val) {
+            if (sciValue === '0') {
+                sciValue = val;
+            } else {
+                sciValue += val;
+            }
+            sciDisplay.textContent = sciValue;
+        }
+
+        function sciFunction(func) {
+            let num = parseFloat(sciValue);
+            let result;
+            switch(func) {
+                case 'sin': result = Math.sin(num * Math.PI / 180); break;
+                case 'cos': result = Math.cos(num * Math.PI / 180); break;
+                case 'tan': result = Math.tan(num * Math.PI / 180); break;
+                case 'sqrt': result = Math.sqrt(num); break;
+                case 'log': result = Math.log10(num); break;
+                case 'ln': result = Math.log(num); break;
+                case 'pow2': result = num * num; break;
+                case 'pi': sciValue = Math.PI.toString(); sciDisplay.textContent = sciValue; return;
+                case 'e': sciValue = Math.E.toString(); sciDisplay.textContent = sciValue; return;
+                case 'pow': sciValue += '**'; sciDisplay.textContent = sciValue; return;
+            }
+            sciValue = result.toString();
+            sciDisplay.textContent = sciValue;
+        }
+
+        function calculateSci() {
+            try {
+                let expression = sciValue.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+                let result = eval(expression);
+                sciValue = result.toString();
+                sciDisplay.textContent = sciValue;
+            } catch(e) {
+                sciDisplay.textContent = 'Error';
+                sciValue = '0';
+            }
+        }
+
+        // Currency Converter (approximate rates)
+        const currencyRates = {
+            USD: 1,
+            EUR: 0.92,
+            GBP: 0.79,
+            JPY: 149.50,
+            CAD: 1.36,
+            AUD: 1.53,
+            CHF: 0.88,
+            CNY: 7.24,
+            INR: 83.12,
+            PKR: 278.50
+        };
+
+        function convertCurrency() {
+            const amount = parseFloat(document.getElementById('currencyAmount').value);
+            const from = document.getElementById('fromCurrency').value;
+            const to = document.getElementById('toCurrency').value;
+            
+            if (isNaN(amount)) {
+                document.getElementById('currencyResult').textContent = 'Please enter a valid amount';
+                return;
+            }
+
+            const amountInUSD = amount / currencyRates[from];
+            const result = amountInUSD * currencyRates[to];
+            
+            document.getElementById('currencyResult').textContent = 
+                `${amount.toFixed(2)} ${from} = ${result.toFixed(2)} ${to}`;
+        }
+
+        // Unit Converter
+        const unitData = {
+            length: {
+                units: ['Meter', 'Kilometer', 'Centimeter', 'Millimeter', 'Mile', 'Yard', 'Foot', 'Inch'],
+                toBase: [1, 1000, 0.01, 0.001, 1609.34, 0.9144, 0.3048, 0.0254]
+            },
+            weight: {
+                units: ['Kilogram', 'Gram', 'Milligram', 'Pound', 'Ounce', 'Ton'],
+                toBase: [1, 0.001, 0.000001, 0.453592, 0.0283495, 1000]
+            },
+            temperature: {
+                units: ['Celsius', 'Fahrenheit', 'Kelvin'],
+                toBase: null
+            },
+            area: {
+                units: ['Square Meter', 'Square Kilometer', 'Square Mile', 'Acre', 'Hectare'],
+                toBase: [1, 1000000, 2589988, 4046.86, 10000]
+            },
+            volume: {
+                units: ['Liter', 'Milliliter', 'Gallon', 'Quart', 'Pint', 'Cup'],
+                toBase: [1, 0.001, 3.78541, 0.946353, 0.473176, 0.24]
+            }
+        };
+
+        function updateUnitOptions() {
+            const type = document.getElementById('unitType').value;
+            const units = unitData[type].units;
+            
+            const fromSelect = document.getElementById('fromUnit');
+            const toSelect = document.getElementById('toUnit');
+            
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+            
+            units.forEach(unit => {
+                fromSelect.innerHTML += `<option value="${unit}">${unit}</option>`;
+                toSelect.innerHTML += `<option value="${unit}">${unit}</option>`;
+            });
+            
+            if (units.length > 1) toSelect.selectedIndex = 1;
+        }
+
+        function convertUnit() {
+            const type = document.getElementById('unitType').value;
+            const amount = parseFloat(document.getElementById('unitAmount').value);
+            const from = document.getElementById('fromUnit').value;
+            const to = document.getElementById('toUnit').value;
+            
+            if (isNaN(amount)) {
+                document.getElementById('unitResult').textContent = 'Please enter a valid amount';
+                return;
+            }
+
+            let result;
+            
+            if (type === 'temperature') {
+                result = convertTemperature(amount, from, to);
+            } else {
+                const units = unitData[type].units;
+                const rates = unitData[type].toBase;
+                const fromIndex = units.indexOf(from);
+                const toIndex = units.indexOf(to);
+                
+                const baseValue = amount * rates[fromIndex];
+                result = baseValue / rates[toIndex];
+            }
+            
+            document.getElementById('unitResult').textContent = 
+                `${amount} ${from} = ${result.toFixed(4)} ${to}`;
+        }
+
+        function convertTemperature(value, from, to) {
+            let celsius;
+            if (from === 'Celsius') celsius = value;
+            else if (from === 'Fahrenheit') celsius = (value - 32) * 5/9;
+            else celsius = value - 273.15;
+            
+            if (to === 'Celsius') return celsius;
+            else if (to === 'Fahrenheit') return celsius * 9/5 + 32;
+            else return celsius + 273.15;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Initialize unit converter
+        updateUnitOptions();
+    </script>
+</body>
+</html>
